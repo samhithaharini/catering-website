@@ -48,6 +48,20 @@
   clip-path: inset(50%);
 }
 
+.amutham-nav .navbar-brand {
+  font-size: clamp(1.1rem, 3.6vw, 1.55rem);
+}
+
+.quote-aside__d a,
+.menu-panel__head a:not(.btn) {
+  color: var(--amutham-gold-soft);
+}
+
+.quote-aside__d a:hover,
+.menu-panel__head a:not(.btn):hover {
+  color: var(--amutham-cream);
+}
+
 .navbar-collapse.show {
   display: block;
 }

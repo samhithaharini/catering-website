@@ -63,7 +63,7 @@ class QuoteService:
     @staticmethod
     def deliver_notification(settings, quote):
         message = EmailMessage()
-        message["Subject"] = f"New Amutham enquiry #{quote['id']} — {quote['event_type']}"
+        message["Subject"] = f"New Sri Amuthan Catering enquiry #{quote['id']} — {quote['event_type']}"
         message["From"] = settings["sender"]
         message["To"] = settings["recipient"]
         message.set_content(

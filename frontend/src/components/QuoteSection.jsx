@@ -15,6 +15,7 @@ export default function QuoteSection() {
                 ['Fast, human replies', 'A real member of our events team responds within one working day.'],
                 ['Transparent pricing', 'Per-person rates with everything itemised — no surprise service charges.'],
                 ['Complimentary tasting', 'Confirmed bookings over 40 guests include a private menu tasting.'],
+                ['Direct owner contact', <>Owner: N Vishakan · <a href="tel:+917601050250">7601050250</a></>],
               ].map(([title, text], index) => (
                 <div className="quote-aside__item" key={title}>
                   <span className="quote-aside__k">0{index + 1}</span>

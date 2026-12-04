@@ -5,7 +5,7 @@ const menuStyles = [
     id: 'daily',
     name: 'Daily Menu',
     orderService: 'Veg & Non-Veg Full Meals',
-    orderContact: 'Contact for Booking & Bulk Orders',
+    orderContact: 'Contact N Vishakan (7601050250) for Booking & Bulk Orders',
     items: [
       ['Veg Briyani', '₹60'],
       ['Tomato Rice', '₹50'],
@@ -14,7 +14,7 @@ const menuStyles = [
       ['Lemon Rice', '₹50'],
       ['Tamarind Rice', '₹50'],
       ['Vada', '₹10'],
-      ['Boiled Egg', '₹15'],
+      ['Boiled Egg', '₹20'],
     ],
   },
 ]

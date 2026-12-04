@@ -53,7 +53,7 @@ def create_app(db_path=None):
                     pass
 
     application = FastAPI(
-        title="Amutham Quote API",
+        title="Sri Amuthan Catering Quote API",
         docs_url=None,
         redoc_url=None,
         openapi_url=None,

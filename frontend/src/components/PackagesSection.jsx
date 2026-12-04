@@ -36,7 +36,7 @@ export default function PackagesSection() {
               <div className="menu-panel__head text-center mt-4">
                 <p className="menu-panel__price-note">Order services</p>
                 <p>Veg &amp; Non-Veg Full Meals</p>
-                <p>Contact us for booking &amp; bulk orders.</p>
+                <p>Contact N Vishakan at <a href="tel:+917601050250">7601050250</a> for booking &amp; bulk orders.</p>
                 <a className="btn btn-amutham mt-3" href="/quote">Contact us to order</a>
               </div>
             </Reveal>

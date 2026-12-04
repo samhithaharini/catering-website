@@ -15,7 +15,7 @@ export default function Navbar({ isMenusPage }) {
   return (
     <nav id="site-navigation" className={`amutham-nav navbar navbar-expand-lg${solid ? ' is-solid' : ''}`} aria-label="Primary">
       <div className="container">
-        <a className="navbar-brand" href="/"><span className="brand-mark" aria-hidden="true" />AMUTHAM</a>
+        <a className="navbar-brand" href="/"><span className="brand-mark" aria-hidden="true" />Sri Amuthan Catering</a>
         <button className="navbar-toggler" type="button" aria-expanded={menuOpen} aria-controls="amuthamNav" aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>
           <span className="toggler-bar" /><span className="toggler-bar" /><span className="toggler-bar" />
         </button>
