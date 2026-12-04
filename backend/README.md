@@ -7,7 +7,8 @@ The backend is split by responsibility in `feast_api/`:
 - `schemas.py` validates incoming API data.
 - `database.py` owns SQLite/PostgreSQL connections, versioned schema migrations, and local SQLite backups.
 - `services.py` implements quote persistence, SMTP delivery, and retries.
-- `router.py` defines the public quote submission endpoint.
+- `chat_agent.py` implements the customer-query AI assistant (`GEMINI_API_KEY` / `OPENAI_API_KEY` + grounded fallback).
+- `router.py` defines the public quote submission and chat endpoints.
 - `middleware.py` applies request-size limits, rate limits, request IDs, and request logging.
 - `main.py` assembles the FastAPI application and manages startup/shutdown.
 - `server.py` remains the local CLI entry point for running the server and database maintenance.

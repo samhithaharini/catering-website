@@ -38,8 +38,23 @@ export default function QuoteForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...values, website: honeypotRef.current?.value || '', guests: Number(values.guests), name: values.name.trim(), email: values.email.trim(), notes: values.notes.trim() }),
       })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.error || 'Your enquiry could not be saved.')
+      const rawText = await response.text()
+      let result = null
+      if (rawText) {
+        try {
+          result = JSON.parse(rawText)
+        } catch {
+          result = null
+        }
+      }
+      if (!response.ok) {
+        throw new Error(
+          result?.error
+          || result?.detail
+          || 'Could not reach the quote server. Start it with “py server.py” and try again.',
+        )
+      }
+      if (!result) throw new Error('Unexpected response from the quote server. Please try again.')
       setStatus({ type: 'success', message: 'Thanks — your enquiry has been received. Our team will be in touch.' })
       setValues({ event_type: '', event_date: '', guests: '', name: '', email: '', notes: '' })
     } catch (error) {

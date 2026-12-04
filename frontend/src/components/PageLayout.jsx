@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import ChatWidget from './ChatWidget.jsx'
 import Footer from './Footer.jsx'
 import Navbar from './Navbar.jsx'
 
@@ -13,6 +14,7 @@ export default function PageLayout({ isMenusPage, title, children }) {
       <Navbar isMenusPage={isMenusPage} />
       {children}
       <Footer />
+      <ChatWidget />
     </>
   )
 }

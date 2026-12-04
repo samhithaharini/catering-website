@@ -1,15 +1,5 @@
+import { dailyMenuItems } from '../data/dailyMenu.js'
 import Reveal from './Reveal.jsx'
-
-const menuItems = [
-  ['Veg Briyani', '₹60'],
-  ['Tomato Rice', '₹50'],
-  ['Coriander Rice', '₹50'],
-  ['Curd Rice', '₹50'],
-  ['Lemon Rice', '₹50'],
-  ['Tamarind Rice', '₹50'],
-  ['Vada', '₹10'],
-  ['Boiled Egg', '₹15'],
-]
 
 export default function PackagesSection() {
   return (
@@ -25,7 +15,7 @@ export default function PackagesSection() {
           <div className="col-lg-8">
             <Reveal className="menu-panel in">
               <ul className="menu-list">
-                {menuItems.map(([name, price]) => (
+                {dailyMenuItems.map(([name, price]) => (
                   <li className="menu-item" key={name}>
                     <span className="menu-item__main"><span className="menu-item__name">{name}</span></span>
                     <span className="menu-item__leader" aria-hidden="true" />

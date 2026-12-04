@@ -4,12 +4,14 @@ from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import JSONResponse
 
 from . import config
-from .schemas import QuoteInput
+from .chat_agent import ChatAgent
+from .schemas import ChatInput, QuoteInput
 from .services import QuoteService, QuoteStorageError
 
 
 def create_router(service: QuoteService):
     router = APIRouter()
+    chat_agent = ChatAgent()
 
     @router.get("/api/cron/notifications")
     def retry_notifications(authorization: str | None = Header(default=None)):
@@ -33,5 +35,10 @@ def create_router(service: QuoteService):
         except QuoteStorageError:
             raise HTTPException(status_code=500, detail="The enquiry could not be saved. Please try again.") from None
         return {"id": quote_id, "accepted": True}
+
+    @router.post("/api/chat")
+    async def chat_reply(payload: ChatInput):
+        history = [item.model_dump() for item in payload.history]
+        return await chat_agent.reply(payload.message, history)
 
     return router

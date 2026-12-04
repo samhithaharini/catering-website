@@ -1,5 +1,6 @@
 import re
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -42,6 +43,36 @@ class QuoteInput(BaseModel):
     def check_email(cls, value):
         if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
             raise ValueError("Please provide a valid email address.")
+        return value
+
+
+class ChatMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=1_500)
+
+    @field_validator("content")
+    @classmethod
+    def check_content(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Message content cannot be empty.")
+        return value
+
+
+class ChatInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(min_length=1, max_length=1_000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=12)
+
+    @field_validator("message")
+    @classmethod
+    def check_message(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Please enter a question.")
         return value
 
 

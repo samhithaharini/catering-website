@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { dailyMenuItems } from '../data/dailyMenu.js'
 
 const menuStyles = [
   {
@@ -6,16 +7,7 @@ const menuStyles = [
     name: 'Daily Menu',
     orderService: 'Veg & Non-Veg Full Meals',
     orderContact: 'Contact N Vishakan (7601050250) for Booking & Bulk Orders',
-    items: [
-      ['Veg Briyani', '₹60'],
-      ['Tomato Rice', '₹50'],
-      ['Coriander Rice', '₹50'],
-      ['Curd Rice', '₹50'],
-      ['Lemon Rice', '₹50'],
-      ['Tamarind Rice', '₹50'],
-      ['Vada', '₹10'],
-      ['Boiled Egg', '₹20'],
-    ],
+    items: dailyMenuItems,
   },
 ]
 

@@ -12,6 +12,7 @@ The application pairs a responsive **React + Vite + Bootstrap 5** frontend with 
 - **Landing & Showcase Pages:** Event services (weddings, corporate events, private parties, cocktail receptions, buffets, plated dinners), filterable dish cards (`V` / `NV`), event gallery with keyboard-accessible lightbox, and dietary overview.
 - **Daily Menu (`/menus`):** Daily rice dishes, snacks, and full vegetarian / non-vegetarian meal booking information.
 - **Quote Request Workflow (`/quote`):** Client- and server-validated enquiry form with honeypot spam filtering, request-size caps, and IP rate limiting.
+- **AI Customer Query Chatbot:** Floating assistant widget across all pages backed by `/api/chat`, supporting `GEMINI_API_KEY` or `OPENAI_API_KEY` with an automatic grounded catering fallback.
 - **Reliable Notifications:** Enquiries are persisted before queuing email alerts in `notification_outbox` with exponential-backoff retries.
 
 ---
@@ -109,6 +110,7 @@ Run inside `frontend/`:
 | Method & Path | Description |
 | --- | --- |
 | `POST /api/quotes` | Validate and store a new catering quote request (`201 Created`) |
+| `POST /api/chat` | Customer-query AI assistant endpoint (LLM when configured, grounded fallback otherwise) |
 | `GET /health` | Health check returning `{"status": "ok"}` |
 | `GET /api/cron/notifications` | Process pending email notifications (requires `Authorization: Bearer <CRON_SECRET>`) |
 
@@ -128,6 +130,11 @@ For local runs, create a `.env` file in the repository root (shell environment v
 | `FEAST_CORS_ORIGINS` | Comma-separated allowed frontend origins | `""` |
 | `FEAST_RATE_LIMIT` | Max requests per IP per window | `10` |
 | `FEAST_RATE_WINDOW_SECONDS` | Rate-limit window duration in seconds | `60` |
+| `FEAST_CHAT_RATE_LIMIT` | Max chat requests per IP per window | `20` |
+| `GEMINI_API_KEY` | Optional Google Gemini API key for `/api/chat` | `""` |
+| `GEMINI_MODEL` | Gemini model ID used when `GEMINI_API_KEY` is set | `gemini-2.5-flash` |
+| `OPENAI_API_KEY` | Optional OpenAI API key for `/api/chat` (used if Gemini is unset) | `""` |
+| `OPENAI_MODEL` | OpenAI model ID used when `OPENAI_API_KEY` is set | `gpt-4o-mini` |
 | `FEAST_SMTP_HOST` | SMTP server hostname (enables email alerts when set) | `""` |
 | `FEAST_SMTP_PORT` | SMTP port | `587` |
 | `FEAST_SMTP_USER` | SMTP username | `""` |

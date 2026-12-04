@@ -20,7 +20,7 @@ class RequestSizeLimitMiddleware:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope.get("path") != "/api/quotes" or scope.get("method") != "POST":
+        if scope["type"] != "http" or scope.get("path") not in {"/api/quotes", "/api/chat"} or scope.get("method") != "POST":
             await self.app(scope, receive, send)
             return
         headers = {key.lower(): value for key, value in scope.get("headers", [])}
@@ -76,18 +76,19 @@ def install_request_controls(application):
             return response
 
         is_quote_submit = request.url.path == "/api/quotes" and request.method == "POST"
-        if is_quote_submit:
+        is_chat_submit = request.url.path == "/api/chat" and request.method == "POST"
+        if is_quote_submit or is_chat_submit:
             content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if content_type != "application/json":
                 return log_early_response(JSONResponse({"error": "Send the request as JSON."}, status_code=415))
-        if is_quote_submit:
             host = request.client.host if request.client else "unknown"
             now = time.monotonic()
-            key = f"{host}:quote"
-            limit = config.RATE_LIMIT
+            bucket = "quote" if is_quote_submit else "chat"
+            key = f"{host}:{bucket}"
+            limit = config.RATE_LIMIT if is_quote_submit else config.CHAT_RATE_LIMIT
             recent = [stamp for stamp in rate_hits.get(key, []) if now - stamp < config.RATE_WINDOW_SECONDS]
             if len(recent) >= limit:
-                response = JSONResponse({"error": "Too many enquiries. Please try again later."}, status_code=429)
+                response = JSONResponse({"error": "Too many requests. Please try again later."}, status_code=429)
                 response.headers["Retry-After"] = str(config.RATE_WINDOW_SECONDS)
                 return log_early_response(response)
             recent.append(now)

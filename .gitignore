@@ -11,3 +11,4 @@ __pycache__/
 *-backup-*.db
 .neon
 node_modules/
+.venv/
