@@ -1,4 +1,4 @@
-# Amutham backend
+# Sri Amuthan Catering — Backend API
 
 The backend is split by responsibility in `feast_api/`:
 
