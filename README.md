@@ -38,7 +38,6 @@ The application pairs a responsive **React + Vite + Bootstrap 5** frontend with 
 │   │   ├── database.py        # SQLite/PostgreSQL connections, migrations, backups
 │   │   ├── main.py            # FastAPI app factory & lifespan worker
 │   │   ├── middleware.py      # Rate limiting, request size limits, request logging
-│   │   ├── models.py          # Quote data model
 │   │   ├── router.py          # API endpoints (/api/quotes, /api/cron/notifications)
 │   │   ├── schemas.py         # Pydantic request validation
 │   │   └── services.py        # Quote persistence & SMTP notification delivery
@@ -46,7 +45,7 @@ The application pairs a responsive **React + Vite + Bootstrap 5** frontend with 
 │   ├── requirements.txt
 │   └── server.py              # Local server & database maintenance CLI
 ├── frontend/
-│   ├── public/img/            # Hero, event, and gallery photography
+│   ├── public/img/            # Public section backgrounds
 │   ├── src/
 │   │   ├── assets/            # Dish photography
 │   │   ├── components/        # Navbar, Footer, QuoteForm, DishesSection, etc.
@@ -176,7 +175,8 @@ Run from `backend/`:
 1. Import the repository as the **API project** with Root Directory set to `backend`. Configure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `CRON_SECRET`, and SMTP variables if needed.
 2. Import the repository as the **Frontend project** with Root Directory set to `frontend` and set `VITE_API_BASE_URL` to the deployed API URL.
 3. Set `FEAST_CORS_ORIGINS` on the API project to the exact frontend URL (including `https://`) and redeploy the API.
-4. Verify `/health` on the API and test submitting an enquiry on `/quote`.
+4. Verify `/health` on the API. Test `/quote` on an isolated preview database with SMTP mocked or disabled.
+5. The API project's `backend/vercel.json` schedules a daily outbox retry at 02:00 UTC. Set `CRON_SECRET` on the API project so Vercel can authorize the retry request.
 
 ### Docker Compose
 

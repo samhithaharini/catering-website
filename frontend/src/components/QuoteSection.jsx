@@ -5,7 +5,7 @@ export default function QuoteSection() {
   return (
     <section className="section section--dark" id="quote">
       <div className="container">
-        <div className="row g-4 g-lg-5 align-items-center">
+        <div className="row g-4 gy-lg-5 align-items-center">
           <Reveal className="col-lg-6">
             <span className="eyebrow">Request a quote</span>
             <h2 className="display-heading">Tell us about <em>your event</em></h2>

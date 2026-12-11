@@ -9,10 +9,6 @@ from fastapi.responses import JSONResponse
 from . import config
 
 
-class RequestBodyTooLarge(Exception):
-    pass
-
-
 class RequestSizeLimitMiddleware:
     """Enforce the quote request cap while streaming, including chunked requests."""
 
@@ -27,28 +23,39 @@ class RequestSizeLimitMiddleware:
         raw_length = headers.get(b"content-length")
         if raw_length:
             try:
-                if int(raw_length) > config.MAX_BODY_SIZE:
+                length = int(raw_length)
+                if length < 0:
+                    raise ValueError
+                if length > config.MAX_BODY_SIZE:
                     await self._response(send, 413, {"error": "Request must be 16 KB or smaller."})
                     return
             except ValueError:
                 await self._response(send, 400, {"error": "Invalid request size."})
                 return
 
-        consumed = 0
-
-        async def receive_limited():
-            nonlocal consumed
+        body = bytearray()
+        while True:
             message = await receive()
-            if message["type"] == "http.request":
-                consumed += len(message.get("body", b""))
-                if consumed > config.MAX_BODY_SIZE:
-                    raise RequestBodyTooLarge
-            return message
+            if message["type"] == "http.disconnect":
+                return
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > config.MAX_BODY_SIZE:
+                await self._response(send, 413, {"error": "Request must be 16 KB or smaller."})
+                return
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                break
 
-        try:
-            await self.app(scope, receive_limited, send)
-        except RequestBodyTooLarge:
-            await self._response(send, 413, {"error": "Request must be 16 KB or smaller."})
+        replay = {"type": "http.request", "body": bytes(body), "more_body": False}
+
+        async def receive_body():
+            nonlocal replay
+            if replay is not None:
+                message, replay = replay, None
+                return message
+            return await receive()
+
+        await self.app(scope, receive_body, send)
 
     @staticmethod
     async def _response(send, status, payload):

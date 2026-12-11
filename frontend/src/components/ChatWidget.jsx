@@ -54,7 +54,9 @@ export default function ChatWidget() {
     const history = messages
       .filter((item) => item.id !== 'welcome')
       .slice(-10)
-      .map(({ role, content }) => ({ role, content }))
+      .map(({ role, content }) => ({ role, content: content.slice(0, 1500) }))
+    const encoder = new TextEncoder()
+    while (encoder.encode(JSON.stringify({ message: text, history })).length > 16_384) history.shift()
 
     const userMessage = { id: `u-${Date.now()}`, role: 'user', content: text }
     setMessages((current) => [...current, userMessage])
@@ -81,7 +83,7 @@ export default function ChatWidget() {
         throw new Error(
           data?.error
           || data?.detail
-          || 'Could not reach the assistant server. Start the backend and try again.',
+          || 'The assistant is unavailable. Please try again.',
         )
       }
       if (!data?.reply) {
@@ -93,13 +95,16 @@ export default function ChatWidget() {
           id: `a-${Date.now()}`,
           role: 'assistant',
           content: data.reply,
-          actions: Array.isArray(data.actions) ? data.actions : [],
+          actions: Array.isArray(data.actions)
+            ? data.actions.filter((action) => typeof action?.label === 'string' && typeof action.href === 'string'
+              && (/^\/(?!\/)[a-z0-9/#-]*$/i.test(action.href) || /^tel:\+?[0-9]+$/.test(action.href)))
+            : [],
         },
       ])
     } catch (err) {
       setError(
         err instanceof TypeError
-          ? 'Could not reach the assistant server. Start it with “py server.py” and try again.'
+          ? 'The assistant is unavailable. Please try again.'
           : err.message,
       )
     } finally {

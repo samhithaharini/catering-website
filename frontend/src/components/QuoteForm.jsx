@@ -51,17 +51,17 @@ export default function QuoteForm() {
         throw new Error(
           result?.error
           || result?.detail
-          || 'Could not reach the quote server. Start it with “py server.py” and try again.',
+          || 'The quote service is unavailable. Please try again.',
         )
       }
-      if (!result) throw new Error('Unexpected response from the quote server. Please try again.')
+      if (result?.accepted !== true) throw new Error('Unexpected response from the quote service. Please try again.')
       setStatus({ type: 'success', message: 'Thanks — your enquiry has been received. Our team will be in touch.' })
       setValues({ event_type: '', event_date: '', guests: '', name: '', email: '', notes: '' })
     } catch (error) {
       setStatus({
         type: 'failure',
         message: error instanceof TypeError
-          ? 'Could not reach the quote server. Start it with “py server.py” and try again.'
+          ? 'The quote service is unavailable. Please try again.'
           : error.message,
       })
     } finally {

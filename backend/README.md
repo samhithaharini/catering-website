@@ -3,7 +3,6 @@
 The backend is split by responsibility in `feast_api/`:
 
 - `config.py` contains environment-backed settings and shared constants.
-- `models.py` defines the database record model returned by services.
 - `schemas.py` validates incoming API data.
 - `database.py` owns SQLite/PostgreSQL connections, versioned schema migrations, and local SQLite backups.
 - `services.py` implements quote persistence, SMTP delivery, and retries.
@@ -25,4 +24,9 @@ Local runs use SQLite unless `DATABASE_URL` is set. Production deployments
 should set `DATABASE_URL` to the pooled PostgreSQL connection string. Set
 `DATABASE_URL_UNPOOLED` to the direct connection string for schema migrations;
 the app uses the pooled URL for regular enquiry operations.
+
+## Local API tests
+
+From `backend`, install `requirements-dev.txt` and run `python -m unittest discover -s tests -v`.
+The suite uses temporary SQLite databases and mocks notification delivery.
 

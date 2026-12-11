@@ -1,6 +1,7 @@
 import asyncio
 import os
 import smtplib
+import ssl
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 
@@ -73,9 +74,11 @@ class QuoteService:
             f"Notes:\n{quote['notes'] or '(none)'}\n"
         )
         smtp_client = smtplib.SMTP_SSL if settings["ssl"] else smtplib.SMTP
-        with smtp_client(settings["host"], settings["port"], timeout=15) as smtp:
+        context = ssl.create_default_context()
+        options = {"context": context} if settings["ssl"] else {}
+        with smtp_client(settings["host"], settings["port"], timeout=15, **options) as smtp:
             if settings["starttls"] and not settings["ssl"]:
-                smtp.starttls()
+                smtp.starttls(context=context)
             if settings["user"]:
                 smtp.login(settings["user"], settings["password"])
             smtp.send_message(message)
@@ -89,20 +92,31 @@ class QuoteService:
             row = connection.execute(
                 """SELECT o.id AS outbox_id, o.attempts, q.* FROM notification_outbox o
                    JOIN quotes q ON q.id=o.quote_id
-                   WHERE q.id=? AND o.sent_at IS NULL""",
-                (quote_id,),
+                   WHERE q.id=? AND o.sent_at IS NULL AND o.next_attempt_at <= ?""",
+                (quote_id, datetime.now(timezone.utc).isoformat()),
             ).fetchone()
         if not row:
             return False
         return self._deliver_outbox_record(settings, dict(row))
 
     def _deliver_outbox_record(self, settings, quote):
+        now = datetime.now(timezone.utc)
+        lease = (now + timedelta(minutes=5)).isoformat()
+        with database.connect_database(self.db_path) as connection:
+            claim = connection.execute(
+                """UPDATE notification_outbox SET next_attempt_at=?
+                   WHERE id=? AND sent_at IS NULL AND next_attempt_at <= ?""",
+                (lease, quote["outbox_id"], now.isoformat()),
+            )
+            if claim.rowcount != 1:
+                return False
+
         try:
             self.deliver_notification(settings, quote)
             with database.connect_database(self.db_path) as connection:
                 connection.execute(
-                    "UPDATE notification_outbox SET sent_at=?, attempts=attempts+1, last_error=NULL WHERE id=?",
-                    (datetime.now(timezone.utc).isoformat(), quote["outbox_id"]),
+                    "UPDATE notification_outbox SET sent_at=?, attempts=attempts+1, last_error=NULL WHERE id=? AND next_attempt_at=?",
+                    (datetime.now(timezone.utc).isoformat(), quote["outbox_id"], lease),
                 )
             return True
         except Exception as error:
@@ -110,9 +124,9 @@ class QuoteService:
             delay = min(3600, 30 * (2 ** min(attempts - 1, 7)))
             with database.connect_database(self.db_path) as connection:
                 connection.execute(
-                    "UPDATE notification_outbox SET attempts=?, next_attempt_at=?, last_error=? WHERE id=?",
+                    "UPDATE notification_outbox SET attempts=?, next_attempt_at=?, last_error=? WHERE id=? AND next_attempt_at=?",
                     (attempts, (datetime.now(timezone.utc) + timedelta(seconds=delay)).isoformat(),
-                     str(error)[:500], quote["outbox_id"]),
+                     type(error).__name__, quote["outbox_id"], lease),
                 )
             logger.exception("Notification delivery failed for quote %s", quote["id"])
             return False
@@ -134,46 +148,11 @@ class QuoteService:
             self._deliver_outbox_record(settings, dict(row))
         return len(rows)
 
-    def _pending_notification(self):
-        now = datetime.now(timezone.utc).isoformat()
-        with database.connect_database(self.db_path) as connection:
-            return connection.execute(
-                """SELECT o.id AS outbox_id, q.* FROM notification_outbox o
-                   JOIN quotes q ON q.id=o.quote_id
-                   WHERE o.sent_at IS NULL AND o.next_attempt_at <= ?
-                   ORDER BY o.id LIMIT 1""",
-                (now,),
-            ).fetchone()
-
     async def notification_worker(self):
         while True:
             try:
-                settings = self.smtp_settings()
-                pending = self._pending_notification() if settings else None
-                if pending:
-                    quote = dict(pending)
-                    try:
-                        await asyncio.to_thread(self.deliver_notification, settings, quote)
-                        with database.connect_database(self.db_path) as connection:
-                            connection.execute(
-                                "UPDATE notification_outbox SET sent_at=?, attempts=attempts+1, last_error=NULL WHERE id=?",
-                                (datetime.now(timezone.utc).isoformat(), quote["outbox_id"]),
-                            )
-                    except Exception as error:  # Keep the quote; retry notification with bounded backoff.
-                        with database.connect_database(self.db_path) as connection:
-                            row = connection.execute(
-                                "SELECT attempts FROM notification_outbox WHERE id=?", (quote["outbox_id"],)
-                            ).fetchone()
-                            stored_attempts = (row["attempts"] if isinstance(row, dict) else row[0]) if row else 0
-                            attempts = stored_attempts + 1
-                            delay = min(3600, 30 * (2 ** min(attempts - 1, 7)))
-                            connection.execute(
-                                "UPDATE notification_outbox SET attempts=?, next_attempt_at=?, last_error=? WHERE id=?",
-                                (attempts, (datetime.now(timezone.utc) + timedelta(seconds=delay)).isoformat(),
-                                 str(error)[:500], quote["outbox_id"]),
-                            )
-                        logger.exception("Notification delivery failed for quote %s", quote["id"])
-                await asyncio.sleep(2 if pending else 30)
+                processed = await asyncio.to_thread(self.process_pending_notifications, 1)
+                await asyncio.sleep(2 if processed else 30)
             except asyncio.CancelledError:
                 raise
             except Exception:

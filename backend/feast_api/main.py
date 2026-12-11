@@ -26,7 +26,7 @@ def _validation_error_handler(_request, error):
 
 
 def create_app(db_path=None):
-    if config.IS_VERCEL and not (db_path or config.DATABASE_URL):
+    if config.IS_VERCEL and db_path is None and not database.is_postgres(config.DATABASE_URL):
         raise RuntimeError("DATABASE_URL must point to PostgreSQL when running on Vercel.")
     target_db = db_path or config.DATABASE_URL or config.DB_PATH
     quote_service = QuoteService(target_db)
@@ -73,6 +73,14 @@ def create_app(db_path=None):
 
     @application.get("/health")
     def health():
+        try:
+            with database.connect_database(target_db) as connection:
+                connection.execute("SELECT id FROM quotes LIMIT 1")
+                connection.execute("SELECT id FROM notification_outbox LIMIT 1")
+        except Exception as error:
+            if not database.is_database_error(error):
+                raise
+            return JSONResponse({"status": "unavailable"}, status_code=503)
         return {"status": "ok"}
 
     return application

@@ -3,7 +3,7 @@ import Reveal from './Reveal.jsx'
 
 export default function PackagesSection() {
   return (
-    <section className="section section--dark" id="menus">
+    <section className="section fair-prices" id="menus">
       <div className="container">
         <div className="text-center mb-5 reveal in">
           <span className="eyebrow eyebrow--center">Daily menu</span>

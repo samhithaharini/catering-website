@@ -9,12 +9,12 @@ const sectionRoutes = {
   '/dishes': 'dishes',
   '/how-it-works': 'how',
   '/quote': 'quote',
-  '/gallery': 'gallery',
   '/stats': 'stats',
   '/dietary': 'dietary',
   '/call-to-action': 'cta',
-  '/packages': 'packages',
+  '/packages': 'menus',
   '/menu-styles': 'menus',
+  '/sample-menus': 'menus',
 }
 
 export default function App() {

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import DietTag from './DietTag.jsx'
 import biriyaniImage from '../assets/biriyani.jpeg'
-import curdRiceImage from '../assets/curd rice.jpeg'
-import eggGravyImage from '../assets/egg gravy.jpeg'
-import lemonRiceImage from '../assets/lemon rice.jpeg'
-import nonVegMealsImage from '../assets/non veg meals.jpeg'
+import curdRiceImage from '../assets/curd-rice.jpeg'
+import eggGravyImage from '../assets/egg-gravy.jpeg'
+import lemonRiceImage from '../assets/lemon-rice.jpeg'
+import nonVegMealsImage from '../assets/non-veg-meals.jpeg'
 import vadaImage from '../assets/vada.jpeg'
-import vegBiriyaniImage from '../assets/veg biriyani.jpeg'
-import vegMealsImage from '../assets/veg meals.jpeg'
-import tomatoRiceImage from '../assets/WhatsApp Image 2026-11-16 at 3.11.08 PM.jpeg'
+import vegBiriyaniImage from '../assets/veg-biriyani.jpeg'
+import vegMealsImage from '../assets/veg-meals.jpeg'
+import tomatoRiceImage from '../assets/tomato-rice.jpeg'
 
 const dishes = [
   { name: 'Biryani', description: 'Biryani served with the chicken pieces and boiled egg shown in the image.', image: biriyaniImage, tags: ['nv'] },

@@ -66,10 +66,6 @@
   display: block;
 }
 
-body:has(.lightbox.open) {
-  overflow: hidden;
-}
-
 .chat-widget {
   position: fixed;
   right: 1.25rem;
@@ -88,7 +84,7 @@ body:has(.lightbox.open) {
   padding: .75rem 1.15rem;
   border: 1px solid var(--amutham-gold);
   border-radius: 999px;
-  background: var(--amutham-aubergine);
+  background: var(--amutham-wood);
   color: var(--amutham-cream);
   font-family: var(--amutham-body);
   font-weight: 700;
@@ -103,7 +99,7 @@ body:has(.lightbox.open) {
 }
 
 .chat-launcher:hover {
-  background: var(--amutham-aubergine-2);
+  background: var(--amutham-wood-2);
   transform: translateY(-2px);
 }
 
@@ -112,9 +108,9 @@ body:has(.lightbox.open) {
   max-height: min(560px, calc(100vh - 6.5rem));
   display: flex;
   flex-direction: column;
-  background: var(--amutham-aubergine);
+  background: var(--amutham-wood);
   color: var(--amutham-cream);
-  border: 1px solid var(--amutham-plum-line);
+  border: 1px solid var(--amutham-wood-line);
   border-radius: var(--amutham-radius-lg);
   box-shadow: var(--amutham-shadow);
   overflow: hidden;
@@ -126,8 +122,8 @@ body:has(.lightbox.open) {
   justify-content: space-between;
   gap: .75rem;
   padding: .95rem 1.1rem;
-  background: var(--amutham-aubergine-2);
-  border-bottom: 1px solid var(--amutham-plum-line);
+  background: var(--amutham-wood-2);
+  border-bottom: 1px solid var(--amutham-wood-line);
 }
 
 .chat-panel__title {
@@ -147,7 +143,7 @@ body:has(.lightbox.open) {
 .chat-panel__close {
   width: 32px;
   height: 32px;
-  border: 1px solid var(--amutham-plum-line);
+  border: 1px solid var(--amutham-wood-line);
   border-radius: 50%;
   background: transparent;
   color: var(--amutham-cream);
@@ -180,8 +176,8 @@ body:has(.lightbox.open) {
 
 .chat-bubble--assistant {
   align-self: flex-start;
-  background: var(--amutham-aubergine-2);
-  border: 1px solid var(--amutham-plum-line);
+  background: var(--amutham-wood-2);
+  border: 1px solid var(--amutham-wood-line);
   color: var(--amutham-cream);
 }
 
@@ -229,15 +225,15 @@ body:has(.lightbox.open) {
   flex-wrap: wrap;
   gap: .4rem;
   padding: .55rem .9rem;
-  border-top: 1px solid var(--amutham-plum-line);
-  background: rgba(38, 20, 31, .7);
+  border-top: 1px solid var(--amutham-wood-line);
+  background: rgba(41, 26, 16, .7);
 }
 
 .chat-chip {
   padding: .28rem .6rem;
-  border: 1px solid var(--amutham-plum-line);
+  border: 1px solid var(--amutham-wood-line);
   border-radius: 999px;
-  background: var(--amutham-aubergine-2);
+  background: var(--amutham-wood-2);
   color: var(--amutham-cream-muted);
   font-size: .76rem;
   cursor: pointer;
@@ -260,17 +256,17 @@ body:has(.lightbox.open) {
   display: flex;
   gap: .5rem;
   padding: .75rem .9rem;
-  border-top: 1px solid var(--amutham-plum-line);
-  background: var(--amutham-aubergine-2);
+  border-top: 1px solid var(--amutham-wood-line);
+  background: var(--amutham-wood-2);
 }
 
 .chat-input {
   flex: 1 1 auto;
   min-width: 0;
   padding: .5rem .75rem;
-  border: 1px solid var(--amutham-plum-line);
+  border: 1px solid var(--amutham-wood-line);
   border-radius: var(--amutham-radius);
-  background: var(--amutham-aubergine);
+  background: var(--amutham-wood);
   color: var(--amutham-cream);
   font-size: .9rem;
 }

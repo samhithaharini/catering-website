@@ -2,24 +2,33 @@
 
 import sqlite3
 import sys
+from contextlib import closing
 
 from feast_api import database
-from feast_api.config import DATABASE_URL, DB_PATH
+from feast_api.config import DATABASE_URL, DATABASE_URL_UNPOOLED, DB_PATH
 
 
 def main():
-    if not DATABASE_URL:
+    target_url = DATABASE_URL_UNPOOLED or DATABASE_URL
+    if not database.is_postgres(target_url):
         raise SystemExit("Set DATABASE_URL in the project .env before migrating.")
 
     database.initialize_database(DB_PATH)
-    database.initialize_database(DATABASE_URL)
+    database.initialize_database(target_url)
 
-    with sqlite3.connect(DB_PATH) as source:
+    with closing(sqlite3.connect(DB_PATH)) as source:
         source.row_factory = sqlite3.Row
+        source.execute("BEGIN")
         quotes = [dict(row) for row in source.execute("SELECT * FROM quotes")]
         notifications = [dict(row) for row in source.execute("SELECT * FROM notification_outbox")]
 
-    with database.connect_database(DATABASE_URL) as target:
+    with database.connect_database(target_url) as target:
+        target.execute("LOCK TABLE quotes, notification_outbox IN SHARE ROW EXCLUSIVE MODE")
+        for table, rows in (("quotes", quotes), ("notification_outbox", notifications)):
+            for row in rows:
+                existing = target.execute(f"SELECT * FROM {table} WHERE id=?", (row["id"],)).fetchone()
+                if existing is not None and any(existing[key] != value for key, value in row.items()):
+                    raise RuntimeError(f"Conflicting {table} record ID {row['id']}. No records were copied.")
         for quote in quotes:
             target.execute(
                 """INSERT INTO quotes(id,event_type,event_date,guests,name,email,notes,status,created_at)

@@ -16,7 +16,7 @@ def create_router(service: QuoteService):
     @router.get("/api/cron/notifications")
     def retry_notifications(authorization: str | None = Header(default=None)):
         expected = f"Bearer {config.CRON_SECRET}" if config.CRON_SECRET else ""
-        if not expected or not hmac.compare_digest(authorization or "", expected):
+        if not expected or not hmac.compare_digest((authorization or "").encode(), expected.encode()):
             raise HTTPException(status_code=401, detail="Not authorized.")
         return {"processed": service.process_pending_notifications()}
 
@@ -30,10 +30,13 @@ def create_router(service: QuoteService):
             return JSONResponse({"accepted": True}, status_code=202)
         try:
             quote_id = service.create_quote(payload)
-            if config.IS_VERCEL:
-                service.send_notification_for_quote(quote_id)
         except QuoteStorageError:
             raise HTTPException(status_code=500, detail="The enquiry could not be saved. Please try again.") from None
+        if config.IS_VERCEL:
+            try:
+                service.send_notification_for_quote(quote_id)
+            except Exception:
+                config.logger.exception("Could not process notification for saved quote %s", quote_id)
         return {"id": quote_id, "accepted": True}
 
     @router.post("/api/chat")
